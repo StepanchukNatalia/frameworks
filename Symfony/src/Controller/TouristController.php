@@ -9,23 +9,43 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\FilterPaginationService;
 
 #[Route('/api/tourists')]
 class TouristController extends AbstractController
 {
     // READ ALL
-    #[Route('', methods: ['GET'])]
-    public function index(TouristRepository $repository): JsonResponse
-    {
-        return $this->json($repository->findAll());
-    }
+   #[Route('', methods: ['GET'])]
+public function index(
+    TouristRepository $repository,
+    Request $request,
+    FilterPaginationService $service
+): JsonResponse {
+    $result = $service->paginate(
+        $repository,
+        $request,
+        [
+            'id' => [
+                'field' => 'id',
+                'type' => 'integer'
+            ],
+            'name' => [
+                'field' => 'name',
+                'type' => 'string'
+            ],
+            'email' => [
+                'field' => 'email',
+                'type' => 'string'
+            ],
+            'phone' => [
+                'field' => 'phone',
+                'type' => 'string'
+            ],
+        ]
+    );
 
-    // READ ONE
-    #[Route('/{id}', methods: ['GET'])]
-    public function show(Tourist $tourist): JsonResponse
-    {
-        return $this->json($tourist);
-    }
+    return $this->json($result);
+}
 
     // CREATE
     #[Route('', methods: ['POST'])]

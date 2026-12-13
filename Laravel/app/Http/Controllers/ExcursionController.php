@@ -4,15 +4,31 @@ namespace App\Http\Controllers;
 
 use App\Models\Excursion;
 use Illuminate\Http\Request;
+use App\Services\FilterPaginationService;
 
 class ExcursionController extends Controller
 {
-    public function index()
-    {
-        return response()->json(
-            Excursion::with(['route', 'guide'])->get()
-        );
-    }
+    public function index(
+    Request $request,
+    FilterPaginationService $service
+) {
+    $result = $service->paginate(
+        Excursion::with(['route', 'guide']),
+        $request,
+        [
+            'id' => 'integer',
+            'name' => 'string',
+            'date' => 'date',
+            'price' => 'decimal',
+            'route_id' => 'integer',
+            'guide_id' => 'integer',
+            'created_at' => 'date',
+            'updated_at' => 'date',
+        ]
+    );
+
+    return response()->json($result);
+}
 
     public function store(Request $request)
     {

@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Controller;
-
+use App\Service\FilterPaginationService;
 use App\Entity\Guide;
 use App\Repository\GuideRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -15,10 +15,40 @@ class GuideController extends AbstractController
 {
     // READ ALL
     #[Route('', methods: ['GET'])]
-    public function index(GuideRepository $repository): JsonResponse
-    {
-        return $this->json($repository->findAll());
-    }
+public function index(
+    GuideRepository $repository,
+    Request $request,
+    FilterPaginationService $service
+): JsonResponse {
+    $result = $service->paginate(
+        $repository,
+        $request,
+        [
+            'id' => [
+                'field' => 'id',
+                'type' => 'integer'
+            ],
+            'name' => [
+                'field' => 'name',
+                'type' => 'string'
+            ],
+            'email' => [
+                'field' => 'email',
+                'type' => 'string'
+            ],
+            'phone' => [
+                'field' => 'phone',
+                'type' => 'string'
+            ],
+            'language' => [
+                'field' => 'language',
+                'type' => 'string'
+            ],
+        ]
+    );
+
+    return $this->json($result);
+}
 
     // READ ONE
     #[Route('/{id}', methods: ['GET'])]

@@ -11,23 +11,47 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\FilterPaginationService;
 
 #[Route('/api/bookings')]
 class BookingController extends AbstractController
 {
     // READ ALL
     #[Route('', methods: ['GET'])]
-    public function index(BookingRepository $repository): JsonResponse
-    {
-        return $this->json($repository->findAll());
-    }
+public function index(
+    BookingRepository $repository,
+    Request $request,
+    FilterPaginationService $service
+): JsonResponse {
+    $result = $service->paginate(
+        $repository,
+        $request,
+        [
+            'id' => [
+                'field' => 'id',
+                'type' => 'integer'
+            ],
+            'booking_date' => [
+                'field' => 'bookingDate',
+                'type' => 'date'
+            ],
+            'status' => [
+                'field' => 'status',
+                'type' => 'string'
+            ],
+            'tourist_id' => [
+                'field' => 'tourist',
+                'type' => 'relation'
+            ],
+            'excursion_id' => [
+                'field' => 'excursion',
+                'type' => 'relation'
+            ],
+        ]
+    );
 
-    // READ ONE
-    #[Route('/{id}', methods: ['GET'])]
-    public function show(Booking $booking): JsonResponse
-    {
-        return $this->json($booking);
-    }
+    return $this->json($result);
+}
 
     // CREATE
     #[Route('', methods: ['POST'])]

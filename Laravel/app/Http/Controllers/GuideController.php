@@ -4,13 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Models\Guide;
 use Illuminate\Http\Request;
+use App\Services\FilterPaginationService;
 
 class GuideController extends Controller
 {
-    public function index()
-    {
-        return response()->json(Guide::all());
-    }
+    public function index(
+    Request $request,
+    FilterPaginationService $service
+) {
+    $result = $service->paginate(
+        Guide::query(),
+        $request,
+        [
+            'id' => 'integer',
+            'name' => 'string',
+            'email' => 'string',
+            'phone' => 'string',
+            'language' => 'string',
+            'created_at' => 'date',
+            'updated_at' => 'date',
+        ]
+    );
+
+    return response()->json($result);
+}
 
     public function store(Request $request)
     {

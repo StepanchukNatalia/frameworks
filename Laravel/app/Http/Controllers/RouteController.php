@@ -4,13 +4,30 @@ namespace App\Http\Controllers;
 
 use App\Models\Route;
 use Illuminate\Http\Request;
+use App\Services\FilterPaginationService;
 
 class RouteController extends Controller
 {
-    public function index()
-    {
-        return response()->json(Route::all());
-    }
+    public function index(
+    Request $request,
+    FilterPaginationService $service
+) {
+    $result = $service->paginate(
+        Route::query(),
+        $request,
+        [
+            'id' => 'integer',
+            'name' => 'string',
+            'description' => 'string',
+            'destination' => 'string',
+            'duration' => 'integer',
+            'created_at' => 'date',
+            'updated_at' => 'date',
+        ]
+    );
+
+    return response()->json($result);
+}
 
     public function store(Request $request)
     {

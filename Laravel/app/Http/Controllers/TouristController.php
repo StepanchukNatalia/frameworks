@@ -4,13 +4,29 @@ namespace App\Http\Controllers;
 
 use App\Models\Tourist;
 use Illuminate\Http\Request;
+use App\Services\FilterPaginationService;
 
 class TouristController extends Controller
 {
-    public function index()
-    {
-        return response()->json(Tourist::all());
-    }
+    public function index(
+    Request $request,
+    FilterPaginationService $service
+) {
+    $result = $service->paginate(
+        Tourist::query(),
+        $request,
+        [
+            'id' => 'integer',
+            'name' => 'string',
+            'email' => 'string',
+            'phone' => 'string',
+            'created_at' => 'date',
+            'updated_at' => 'date',
+        ]
+    );
+
+    return response()->json($result);
+}
 
     public function store(Request $request)
     {

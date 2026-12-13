@@ -11,23 +11,51 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\FilterPaginationService;
 
 #[Route('/api/excursions')]
 class ExcursionController extends AbstractController
 {
     // READ ALL
-    #[Route('', methods: ['GET'])]
-    public function index(ExcursionRepository $repository): JsonResponse
-    {
-        return $this->json($repository->findAll());
-    }
+   #[Route('', methods: ['GET'])]
+public function index(
+    ExcursionRepository $repository,
+    Request $request,
+    FilterPaginationService $service
+): JsonResponse {
+    $result = $service->paginate(
+        $repository,
+        $request,
+        [
+            'id' => [
+                'field' => 'id',
+                'type' => 'integer'
+            ],
+            'name' => [
+                'field' => 'name',
+                'type' => 'string'
+            ],
+            'date' => [
+                'field' => 'date',
+                'type' => 'date'
+            ],
+            'price' => [
+                'field' => 'price',
+                'type' => 'decimal'
+            ],
+            'route_id' => [
+                'field' => 'route',
+                'type' => 'relation'
+            ],
+            'guide_id' => [
+                'field' => 'guide',
+                'type' => 'relation'
+            ],
+        ]
+    );
 
-    // READ ONE
-    #[Route('/{id}', methods: ['GET'])]
-    public function show(Excursion $excursion): JsonResponse
-    {
-        return $this->json($excursion);
-    }
+    return $this->json($result);
+}
 
     // CREATE
     #[Route('', methods: ['POST'])]
