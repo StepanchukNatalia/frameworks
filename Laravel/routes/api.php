@@ -1,24 +1,34 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\TouristController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\ExcursionController;
 use App\Http\Controllers\BookingController;
+use App\Http\Middleware\RoleMiddleware;
 
-Route::get('/products', [ProductController::class, 'getProducts']);
+// Public routes
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
 
-Route::get('/products/{id}', [ProductController::class, 'getProductItem']);
+// Protected routes
+Route::middleware(['auth:api', RoleMiddleware::class])
+    ->group(function () {
 
-Route::post('/products', [ProductController::class, 'createProduct']);
+        Route::get('/me', [AuthController::class, 'me']);
 
-Route::put('/products/{id}', [ProductController::class, 'updateProduct']);
+        Route::get('/users', [UserController::class, 'index']);
+        Route::put('/users/{id}/role', [UserController::class, 'updateRole']);
 
-Route::delete('/products/{id}', [ProductController::class, 'deleteProduct']);
-Route::apiResource('tourists', TouristController::class);
-Route::apiResource('guides', GuideController::class);
-Route::apiResource('routes', RouteController::class);
-Route::apiResource('excursions', ExcursionController::class);
-Route::apiResource('bookings', BookingController::class);
+        Route::apiResource('products', ProductController::class);
+        Route::apiResource('tourists', TouristController::class);
+        Route::apiResource('guides', GuideController::class);
+        Route::apiResource('routes', RouteController::class);
+        Route::apiResource('excursions', ExcursionController::class);
+        Route::apiResource('bookings', BookingController::class);
+
+    });
